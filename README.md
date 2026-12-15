@@ -29,6 +29,8 @@ How references work:
 - `OP#42` or `OP#PROJ-42` (semantic ids) links the item and comments on the work package.
 - `PP#42` links the item without a comment, a "private" reference.
 - Full work package URLs (`https://openproject.example.com/work_packages/42`, `/wp/42`) work like `OP#`.
+- A branch name such as `feature/42-checkout` or `fix-proj-42-login` links each pushed commit
+  to that work package and posts a comment, even when the commit message has no reference.
 
 The tab refreshes itself while it is open, so new pushes, reviews and CI results appear without
 reloading the page. The **Git snippets** button offers a branch name, a commit message and a one-line

@@ -39,6 +39,24 @@ RSpec.describe OpenProject::GiteaIntegration::Handlers do
       expect(GiteaCommit.last.work_packages).to eq [wp1]
     end
 
+    it "links and comments on every commit using the work package referenced by its branch" do
+      payload = gitea_payload("push/branch_create", wp1: wp1.id)
+      payload["commits"].first["message"] = "Add checkout skeleton"
+      second_sha = "2" * 40
+      second_commit = payload["commits"].first.deep_dup
+      second_commit.merge!("id" => second_sha, "url" => "http://localhost:3001/dev/webshop/commit/#{second_sha}",
+                           "message" => "Add checkout tests")
+      payload["commits"] << second_commit
+
+      deliver("push/branch_create", payload:)
+
+      expect(GiteaCommit.count).to eq 2
+      expect(GiteaCommit.order(:sha).map(&:work_packages)).to eq [[wp1], [wp1]]
+      expect(notes(wp1).size).to eq 2
+      expect(notes(wp1).join).to include("Add checkout skeleton", "Add checkout tests")
+      expect { deliver("push/branch_create", payload:) }.not_to change { notes(wp1).size }
+    end
+
     it "ignores commits without references" do
       expect { deliver("push/push_workflow") }.not_to change(GiteaCommit, :count)
     end
