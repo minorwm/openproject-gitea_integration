@@ -30,7 +30,9 @@ module OpenProject::GiteaIntegration
       end
 
       def link_commit(commit)
-        references = References.in_text(commit["message"])
+        text_references = References.in_text(commit["message"])
+        references = References.new(ids: text_references.ids + References.in_branch(branch).ids,
+                                   silent_ids: text_references.silent_ids)
         work_packages = references.work_packages(user)
         return if work_packages.empty?
 
